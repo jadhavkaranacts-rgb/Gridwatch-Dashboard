@@ -41,15 +41,18 @@ export class AlertRepo {
   }
 
   async insertAuditLog(data: any) {
-    const sql = `
-      INSERT INTO alert_audit_log (alert_id, old_status, new_status, changed_by)
-      VALUES ($1, $2, $3, $4)
-    `;
-    return query(sql, [
-      data.alert_id,
-      data.old_status,
-      data.new_status,
-      data.changed_by
-    ]);
-  }
+  const sql = `
+    INSERT INTO alert_logs
+    (alert_id, from_status, to_status, changed_by, change_reason)
+    VALUES ($1, $2, $3, $4, $5)
+  `;
+
+  return query(sql, [
+    data.alert_id,
+    data.from_status,
+    data.to_status,
+    data.changed_by,
+    data.change_reason
+  ]);
+}
 }

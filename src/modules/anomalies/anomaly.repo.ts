@@ -43,6 +43,7 @@ export class AnomalyRepo {
     const sql = `
       INSERT INTO alerts (anomaly_id, sensor_id, status, is_suppressed, rule_type, zone_id)
       VALUES ($1, $2, 'open', $3, $4, $5)
+      RETURNING *
     `;
     return query(sql, [
       data.anomaly_id,
@@ -145,10 +146,16 @@ export class AnomalyRepo {
 
     async insertEscalation(data: any) {
     const sql = `
-        INSERT INTO escalation_log (alert_id, escalated_to)
-        VALUES ($1, $2)
+        INSERT INTO escalation_log (alert_id, escalated_to, escalation_reason, created_at)
+        VALUES ($1, $2, COALESCE($3, 'Unacknowledged critical alert after 5 minutes'), NOW())
+        ON CONFLICT (alert_id) 
+        DO UPDATE SET 
+            escalated_to = EXCLUDED.escalated_to,
+            created_at = NOW(),
+            escalation_reason = EXCLUDED.escalation_reason || ' (updated)'
+        RETURNING *
     `;
-    return query(sql, [data.alert_id, data.escalated_to]);
-    }
+    return query(sql, [data.alert_id, data.escalated_to, data.escalation_reason]);
+  }
 
 }

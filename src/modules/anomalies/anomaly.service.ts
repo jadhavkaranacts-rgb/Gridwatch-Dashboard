@@ -1,5 +1,5 @@
 import { AnomalyRepo } from './anomaly.repo';
-
+import { io } from '../../server';
 export class AnomalyService {
 
   private repo: AnomalyRepo;
@@ -74,6 +74,7 @@ export class AnomalyService {
       const isSuppressed = suppressedSet.has(reading.sensor_id);
 
       for (const anomaly of anomalies) {
+        
 
         const anomalyRes = await this.repo.insertAnomaly({
           sensor_id: reading.sensor_id,
@@ -85,14 +86,28 @@ export class AnomalyService {
         });
 
         const anomalyId = anomalyRes.rows[0].id;
-
-        await this.repo.insertAlert({
+        const zone_id = anomalyRes.rows[0].zone_id;
+        const alertRes = await this.repo.insertAlert({
           anomaly_id: anomalyId,
           sensor_id: reading.sensor_id,
           is_suppressed: isSuppressed,
           rule_type: anomalyRes.rows[0].rule_type,
-          zone_id: anomalyRes.rows[0].zone_id,
+          zone_id: zone_id,
         });
+        const alert = alertRes.rows[0];
+        const payload = {
+        id: alert.id,
+        sensor_id: alert.sensor_id,
+        anomaly_id: alert.anomaly_id,
+        status: alert.status,
+        is_suppressed: alert.is_suppressed,
+        assigned_to: alert.assigned_to,
+        created_at: alert.created_at,
+        updated_at: alert.updated_at,
+        severity: anomaly.severity, 
+        }
+        console.log('📡 Emitting alert_created:', payload)
+        io.to(`zone_${zone_id}`).emit('alert_created', payload);
       }
     }
   }

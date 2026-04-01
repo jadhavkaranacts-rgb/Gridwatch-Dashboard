@@ -4,8 +4,13 @@ import { requestLogger } from './middlewares/requestLogger';
 import './workers/anomaly.worker';
 import './workers/silent.worker';
 import './workers/escalation.worker';
+import cors from "cors";
+
 
 const app = express();
+app.use(cors({
+  origin: "http://localhost:5173",
+}));
 
 app.use(express.json());
 app.use(requestLogger);
