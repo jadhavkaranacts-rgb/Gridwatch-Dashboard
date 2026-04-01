@@ -4,7 +4,7 @@
 
 ### Prerequisites
 
-* Node.js (v18+)
+* Node.js (v20+)
 * PostgreSQL
 * npm or yarn
 
